@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import RosterPanel from "./components/RosterPanel";
 import ActiveStint from'./components/ActiveStint';
+import SessionLog from "./components/SessionLog";
 
 function App(){
  const [drivers,setDrivers] = useState([]);
@@ -9,6 +10,8 @@ function App(){
  const[stintStartTime,setStintStartTime]= useState(null);
 
  const [rotationIndex,setRotationIndex] = useState(0)
+
+ const [mostRecentDriverId,setMostRecentDriverId] = useState(null);
  const[log,setLog] =useState([])
 
 function addDriver(name){
@@ -31,9 +34,22 @@ function endStint(){
   setActiveDriverId(null);
   setStintStartTime(null);
 
-  setRotationIndex((i)=>(i+i)%Math.max(drivers.length,1));
+  setRotationIndex((i)=>(i + 1) % Math.max(drivers.length, 1));
   
 }
+ function logStop(durationSeconds){
+  const driverId = activeDriverId ?? mostRecentDriverId;
+  if(!driverId) return;
+
+  const driver = drivers.find((d)=> d.id === driverId);
+
+  setLog([...log,{id:crypto.randomUUID(),type:"stop",driverName:driver.name,seconds:durationSeconds,timestamp:Date.now()}])
+ }
+
+
+
+
+
 const nextUpDriver= drivers.length>0? drivers[rotationIndex %drivers.length]:null;
 return(
   <div className="min-h-screen bg-slate-950 text-slate-100 p-6">
@@ -50,9 +66,10 @@ return(
     
     
     />
+
+    <SessionLog log={log} onLogStop={logStop} hasDriverContext={Boolean(activeDriverId ?? mostRecentDriverId)}/>
   </div>
 )
-
 }
 
 export default App;
